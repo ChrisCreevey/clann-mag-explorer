@@ -22,7 +22,8 @@
 //
 // importScripts (not <script> tags) since Workers don't share the page's
 // DOM/script context; relative to this file's own location, not the page's.
-importScripts('../model/dna-codes.js', '../model/translate.js', '../model/contig-stats.js', '../model/fasta-index.js');
+const __v = self.location.search; // cache-busting stamp inherited from app.js (see tools/stamp-assets.js)
+importScripts('../model/dna-codes.js' + __v, '../model/translate.js' + __v, '../model/contig-stats.js' + __v, '../model/fasta-index.js' + __v);
 
 const { streamFasta } = self.ClannMAG.fastaIndex;
 

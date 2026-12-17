@@ -23,6 +23,16 @@
 // removed in that redesign — see docs/HANDOVER.md — in favour of this
 // single contig-resolution flow.
 
+// index.html stamps every asset URL with ?v=<content hash> (tools/stamp-assets.js)
+// because GitHub Pages lets browsers cache files for ~10 minutes. Workers are
+// fetched from here, not from <script> tags, so they inherit this file's stamp
+// (a changed app.js re-fetches them) and pass it on to their own importScripts.
+const ASSET_VERSION_QUERY = (() => {
+  const src = document.currentScript && document.currentScript.src;
+  const q = src ? new URL(src).search : '';
+  return q;
+})();
+
 const THEME_KEY = 'clann-mag-explorer-theme';
 
 // Session-level interactive-reassignment state — deliberately module-level
@@ -1697,8 +1707,8 @@ function computeReferencedContigIds(binTablesByTool) {
 function loadAssembly(file, binTablesByTool, coverageTable) {
   const referencedContigIds = computeReferencedContigIds(binTablesByTool);
   return new Promise((resolve, reject) => {
-    const worker = new Worker('src/workers/fasta-worker.js');
-    const markerWorkers = Array.from({ length: MARKER_POOL_SIZE }, () => new Worker('src/workers/marker-search-worker.js'));
+    const worker = new Worker('src/workers/fasta-worker.js' + ASSET_VERSION_QUERY);
+    const markerWorkers = Array.from({ length: MARKER_POOL_SIZE }, () => new Worker('src/workers/marker-search-worker.js' + ASSET_VERSION_QUERY));
     const pendingById = new Map(); // requestId -> resolve
     const pendingPromises = [];
     let nextWorker = 0;

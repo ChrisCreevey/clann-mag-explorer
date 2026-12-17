@@ -8,7 +8,8 @@
 // parallel across contigs.
 //
 // importScripts relative to this file's own location, not the page's.
-importScripts('../model/reduced-alphabet.js', '../model/blosum62.js', '../model/marker-genes.js');
+const __v = self.location.search; // cache-busting stamp inherited from app.js (see tools/stamp-assets.js)
+importScripts('../model/reduced-alphabet.js' + __v, '../model/blosum62.js' + __v, '../model/marker-genes.js' + __v);
 
 const { loadMarkerGeneAssets, searchContigForMarkers } = self.ClannMAG.markerGenes;
 
