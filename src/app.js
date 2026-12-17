@@ -1617,8 +1617,7 @@ async function recomputeLatest(records, binTablesByTool) {
  * Selects the first (largest) putative MAG so the contig network and
  * evidence panel show something straight away instead of an empty "select
  * a MAG" prompt. Used on a fresh load and after the active-tool set changes
- * (which renumbers every MAG). Clicking the selected MAG again still
- * deselects it.
+ * (which renumbers every MAG).
  */
 function selectFirstMag() {
   const result = latest && latest.reconciliationResult;
@@ -2025,16 +2024,17 @@ function restoreMagTableSort() {
 /**
  * Delegated (survives renderReconciliationCard's wholesale innerHTML
  * rebuilds — same reasoning as initSortableTables above) click handler for
- * the MAG picker table's row-select buttons. Clicking the already-selected
- * MAG deselects it (toggle), clearing the network/evidence panel back to
- * the "pick a MAG" hint state.
+ * the MAG picker table's row-select buttons. Always selects the clicked MAG
+ * (a MAG is auto-selected on load, so toggling it off on a second click
+ * would blank the network the user just asked to see); clicking the
+ * already-selected MAG is a no-op apart from clearing the contig selection.
  */
 function initMagPicker() {
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('.mag-picker-select');
     if (!btn || !latest) return;
     const magId = btn.dataset.magId;
-    selectedMagId = selectedMagId === magId ? null : magId;
+    selectedMagId = magId;
     selectedContigId = null;
     renderFilteredExplorer();
   });
