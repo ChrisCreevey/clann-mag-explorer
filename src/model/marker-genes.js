@@ -531,7 +531,7 @@ function computeFamilyCandidates(sixFrameTranslations, assets, p) {
     if (result.score < fp.minScore || coverage < fp.minCoverage) continue;
 
     if (!byFamily.has(family)) byFamily.set(family, []);
-    byFamily.get(family).push({ refSeqId, score: result.score, coverage, family, taxId: taxId[refSeqId] });
+    byFamily.get(family).push({ refSeqId, score: result.score, coverage, family, taxId: taxId[refSeqId], frame: result.frame, frameStart: result.frameStart, frameEnd: result.frameEnd });
   }
 
   const familyBestScore = new Map();
@@ -547,20 +547,27 @@ function searchContigForMarkers(sixFrameTranslations, assets, params = {}) {
     familyOverrides: (assets.thresholds && assets.thresholds.familyOverrides) || {},
     ...params,
   };
-  const { byFamily, familyBestScore } = computeFamilyCandidates(sixFrameTranslations, assets, p);
+  const { byFamily } = computeFamilyCandidates(sixFrameTranslations, assets, p);
 
   const calledFamilies = [];
   for (const [family, hits] of byFamily) {
     const fp = resolveParams(family, p);
-    const bestScore = familyBestScore.get(family);
+    const best = hits.reduce((a, b) => (b.score > a.score ? b : a));
+    const bestScore = best.score;
+    // Margin is judged only against other families hitting the SAME locus
+    // (same frame, overlapping aligned span): that is what a paralog/
+    // mis-assignment looks like. A different marker gene elsewhere on the
+    // contig is not a competitor, and used to suppress this family.
     let secondBest = 0;
-    for (const [otherFamily, score] of familyBestScore) {
-      if (otherFamily !== family && score > secondBest) secondBest = score;
+    for (const [otherFamily, otherHits] of byFamily) {
+      if (otherFamily === family) continue;
+      for (const o of otherHits) {
+        if (o.frame === best.frame && o.frameStart <= best.frameEnd && o.frameEnd >= best.frameStart && o.score > secondBest) secondBest = o.score;
+      }
     }
     if (bestScore - secondBest < fp.minMargin) continue; // fails reciprocal-best-hit-style margin check
     if (hits.length < fp.minRepresentatives) continue; // fails multi-representative agreement
 
-    const best = hits.reduce((a, b) => (b.score > a.score ? b : a));
     calledFamilies.push({
       family,
       representativeCount: hits.length,

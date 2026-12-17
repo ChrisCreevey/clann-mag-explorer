@@ -56,9 +56,9 @@ What the app shows when this loads (checked against the live build):
   samples — the signal behind the outlier flags.
 - **Unreferenced contigs.** Two junk contigs are in no table and are excluded on load (the header says so).
 
-## A limitation this example works around
+## Note on marker placement
 
-The marker-gene search reports at most one marker family per contig: its margin check compares each family's best
-score with every other family's on the *same contig*, so two genuine marker genes sharing a contig suppress each
-other. Real assemblies with long contigs that carry several single-copy genes (e.g. ribosomal protein clusters) will
-therefore under-count completeness. This example avoids it by giving each marker gene its own contig.
+Each marker gene sits on its own contig. The search used to report at most one family per contig (its margin check
+compared against every other family on the contig); it now only compares families hitting the same locus, so contigs
+carrying several marker genes are handled correctly. This example keeps one gene per contig to mimic a fragmented
+assembly.

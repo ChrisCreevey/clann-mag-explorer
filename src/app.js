@@ -1513,7 +1513,13 @@ function renderFilteredExplorer() {
   const distinctFamiliesHit = new Set(records.flatMap((r) => (r.markerHits || []).map((h) => h.family))).size;
 
   const explorer = document.getElementById('explorer');
-  const rows = sorted
+  // The raw table is built lazily (only while its <details> is open) and capped:
+  // on a real assembly it is ~45k rows / ~440k DOM nodes, which used to be
+  // rebuilt on every render even though it is collapsed by default.
+  const RAW_TABLE_ROW_CAP = 2000;
+  const rawTableWasOpen = !!(document.getElementById('allContigsDetails') && document.getElementById('allContigsDetails').open);
+  const buildRawRows = () => sorted
+    .slice(0, RAW_TABLE_ROW_CAP)
     .map((r) => `<tr>
       <td>${r.id}</td>
       <td class="num">${r.length.toLocaleString()}</td>
@@ -1523,7 +1529,9 @@ function renderFilteredExplorer() {
       <td>${formatMarkerHits(r.markerHits)}</td>
       <td class="num">${r.faiEntry.uniform ? '' : '⚠'}</td>
     </tr>`)
-    .join('');
+    .join('') + (sorted.length > RAW_TABLE_ROW_CAP
+      ? `<tr><td colspan="7" class="muted">Showing the ${RAW_TABLE_ROW_CAP.toLocaleString()} longest of ${sorted.length.toLocaleString()} matching contigs; narrow the contig filters to see others.</td></tr>`
+      : '');
 
   let magSummaryData = [];
   let filteredMagIds = new Set();
@@ -1561,12 +1569,17 @@ function renderFilteredExplorer() {
         <div class="table-wrap scroll-panel">
           <table class="data-table">
             <thead><tr><th>Contig</th><th class="num">Length</th><th class="num">GC%</th><th class="num">GC skew</th><th class="num">Coding density</th><th>Marker genes</th><th class="num" title="Non-uniform FASTA line wrapping">⚠</th></tr></thead>
-            <tbody>${rows}</tbody>
+            <tbody id="allContigsBody"></tbody>
           </table>
         </div>
       </details>
     </div>
   `;
+
+  const rawDetails = document.getElementById('allContigsDetails');
+  const fillRawTable = () => { document.getElementById('allContigsBody').innerHTML = buildRawRows(); };
+  rawDetails.addEventListener('toggle', () => { if (rawDetails.open) fillRawTable(); });
+  if (rawTableWasOpen) { rawDetails.open = true; fillRawTable(); }
 
   if (toolsCard) initToolsCard();
   if (reconciliationResult) initMagNetwork(reconciliationResult, neighborhood, records);

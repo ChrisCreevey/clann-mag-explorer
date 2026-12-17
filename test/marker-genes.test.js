@@ -195,6 +195,14 @@ test('a contig containing a real COG0012 sequence is called as COG0012, not COG0
   assert.strictEqual(call.provenanceTaxId, fixtures.cog0012[0].taxId);
 });
 
+test('two different marker genes on one contig (same frame, separate loci) are both called', () => {
+  const assets = buildTestAssets(fixtures);
+  // 'X' is a non-residue spacer: extension halts at it, so the two loci never overlap
+  const frame = fixtures.cog0012[0].seq + 'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX' + fixtures.cog0016[0].seq;
+  const families = searchContigForMarkers(padFrames(frame), assets, { minRepresentatives: 2 }).map((c) => c.family).sort();
+  assert.deepStrictEqual(families, ['cog0012', 'cog0016']);
+});
+
 test('an unrelated random sequence is not called as any family', () => {
   const assets = buildTestAssets(fixtures);
   let seed = 7;
