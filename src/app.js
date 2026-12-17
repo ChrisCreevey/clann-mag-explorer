@@ -1908,21 +1908,19 @@ function initFilePicker() {
   });
 }
 
-// The bundled example set, fetched from the same origin the page is served
-// from — on GitHub Pages that is the repository's own examples/ folder, so
-// the files loaded are exactly the ones in the repo.
-const EXAMPLE_FILES = [
-  'marker-gene-demo.fasta',
-  'marker-gene-demo.bins.tsv',
-  'marker-gene-demo.bins2.tsv',
-  'marker-gene-demo.coverage.tsv',
-];
+// The bundled example set (examples/community/ — a synthetic five-genome
+// community with three binning tools whose mistakes are planted on purpose;
+// see its README), fetched from the same origin the page is served from. On
+// GitHub Pages that is the repository's own examples/ folder, so the files
+// loaded are exactly the ones in the repo.
+const EXAMPLE_DIR = 'examples/community/';
+const EXAMPLE_FILES = ['community.fasta', 'metabat2.tsv', 'maxbin2.tsv', 'concoct.tsv', 'coverage.tsv'];
 
 async function loadExampleData() {
   try {
     showError('Fetching example data from the repository…');
     const files = await Promise.all(EXAMPLE_FILES.map(async (name) => {
-      const response = await fetch(`examples/${name}`);
+      const response = await fetch(EXAMPLE_DIR + name);
       if (!response.ok) throw new Error(`${name}: HTTP ${response.status}`);
       return new File([await response.blob()], name);
     }));
