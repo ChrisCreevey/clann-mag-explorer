@@ -1878,6 +1878,7 @@ function initFilePicker() {
   openButtons.forEach((btn) => btn && btn.addEventListener('click', () => input.click()));
   input.addEventListener('change', async () => {
     const files = [...input.files];
+    input.value = ''; // so re-choosing the same files fires `change` again
     if (files.length === 0) return;
     renderContigMatchNotices([]);
 
@@ -1886,7 +1887,14 @@ function initFilePicker() {
       if (await looksLikeFasta(file)) { assemblyFile = file; break; }
     }
     if (!assemblyFile) {
-      showError('No file among your selection looks like a FASTA assembly (checked for a leading ">" or gzip magic bytes).');
+      const looksLikeWebPage = (await Promise.all(files.map((f) => f.slice(0, 15).text())))
+        .some((head) => /^\s*<(!doctype|html)/i.test(head));
+      showError(
+        'No file among your selection looks like a FASTA assembly (checked for a leading ">" or gzip magic bytes).' +
+        (looksLikeWebPage
+          ? ' One or more selected files are HTML web pages, not data — if these were saved from GitHub, use the Raw button or clone the repository instead of "Save page as".'
+          : '')
+      );
       return;
     }
     const otherFiles = files.filter((f) => f !== assemblyFile);

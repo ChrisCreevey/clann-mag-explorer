@@ -178,6 +178,8 @@ table.data-table th.num{text-align:right}
 main > *, #wrap, #explorer, .card{min-width:0}
 
 .row-count{color:var(--muted);font-size:11.5px;margin:0 0 6px 0}
+/* Status/error banner: sits at the top of #wrap so it is visible even when the tall landing page is showing */
+.err{position:sticky;top:0;z-index:5;margin:12px 16px 0;padding:10px 14px;border:1px solid var(--clay-500);border-radius:6px;background:color-mix(in srgb, var(--clay-500) 14%, var(--panel));font-size:13px}
 .empty-state{color:var(--muted);font-size:12.5px}
 
 /* ---- Cross-tool reconciliation bipartite network ---- */
