@@ -1329,6 +1329,7 @@ function setToolActive(tool, active) {
   excludedFromExportMagIds = new Set();
 
   recomputeLatest(latest.records, filterActiveBinTables()).then(() => {
+    selectFirstMag();
     renderMagFiltersSection();
     renderFiltersSection();
     renderFilteredExplorer();
@@ -1613,6 +1614,18 @@ async function recomputeLatest(records, binTablesByTool) {
 }
 
 /**
+ * Selects the first (largest) putative MAG so the contig network and
+ * evidence panel show something straight away instead of an empty "select
+ * a MAG" prompt. Used on a fresh load and after the active-tool set changes
+ * (which renumbers every MAG). Clicking the selected MAG again still
+ * deselects it.
+ */
+function selectFirstMag() {
+  const result = latest && latest.reconciliationResult;
+  selectedMagId = result && result.putativeMags.length > 0 ? result.putativeMags[0].magId : null;
+}
+
+/**
  * Compute-once entry point for a freshly loaded assembly (+ any bin/
  * coverage tables): resets every adjustable-parameter/filter state
  * to its default, builds `latest` (recomputeLatest), then hands off to
@@ -1628,6 +1641,8 @@ async function renderContigTable(records, binTablesByTool) {
   activeTools = new Set(binTablesByTool ? binTablesByTool.keys() : []);
 
   await recomputeLatest(records, filterActiveBinTables());
+
+  selectFirstMag();
 
   document.getElementById('empty').style.display = 'none';
   document.getElementById('explorer').style.display = 'flex';
