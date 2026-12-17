@@ -1890,42 +1890,73 @@ function initFilePicker() {
   const input = document.getElementById('folder-input');
   const openButtons = [document.getElementById('uploadBtn'), document.getElementById('emptyOpen')];
   openButtons.forEach((btn) => btn && btn.addEventListener('click', () => input.click()));
+  document.querySelectorAll('#exampleBtn, #emptyExample').forEach((btn) => btn.addEventListener('click', loadExampleData));
   input.addEventListener('change', async () => {
     const files = [...input.files];
     input.value = ''; // so re-choosing the same files fires `change` again
-    if (files.length === 0) return;
-    renderContigMatchNotices([]);
-
-    let assemblyFile = null;
-    for (const file of files) {
-      if (await looksLikeFasta(file)) { assemblyFile = file; break; }
-    }
-    if (!assemblyFile) {
-      const looksLikeWebPage = (await Promise.all(files.map((f) => f.slice(0, 15).text())))
-        .some((head) => /^\s*<(!doctype|html)/i.test(head));
-      showError(
-        'No file among your selection looks like a FASTA assembly (checked for a leading ">" or gzip magic bytes).' +
-        (looksLikeWebPage
-          ? ' One or more selected files are HTML web pages, not data — if these were saved from GitHub, use the Raw button or clone the repository instead of "Save page as".'
-          : '')
-      );
-      return;
-    }
-    const otherFiles = files.filter((f) => f !== assemblyFile);
-    const { binTablesByTool, coverageTable } = otherFiles.length
-      ? await findAuxiliaryFiles(otherFiles)
-      : { binTablesByTool: null, coverageTable: null };
-
-    const matchedBinTablesByTool = binTablesByTool
-      ? await bestAttemptMatchBinTables(assemblyFile, binTablesByTool)
-      : null;
-
-    try {
-      await loadAssembly(assemblyFile, matchedBinTablesByTool, coverageTable);
-    } catch {
-      // already surfaced via showError inside loadAssembly
-    }
+    await loadSelectedFiles(files);
   });
+}
+
+// The bundled example set, fetched from the same origin the page is served
+// from — on GitHub Pages that is the repository's own examples/ folder, so
+// the files loaded are exactly the ones in the repo.
+const EXAMPLE_FILES = [
+  'marker-gene-demo.fasta',
+  'marker-gene-demo.bins.tsv',
+  'marker-gene-demo.bins2.tsv',
+  'marker-gene-demo.coverage.tsv',
+];
+
+async function loadExampleData() {
+  try {
+    showError('Fetching example data from the repository…');
+    const files = await Promise.all(EXAMPLE_FILES.map(async (name) => {
+      const response = await fetch(`examples/${name}`);
+      if (!response.ok) throw new Error(`${name}: HTTP ${response.status}`);
+      return new File([await response.blob()], name);
+    }));
+    showError(null);
+    await loadSelectedFiles(files);
+  } catch (err) {
+    showError(`Could not fetch the example data (${err.message}). If you opened this page directly from disk, serve it over http(s) instead, or choose files manually.`);
+  }
+}
+
+/** Identifies the assembly among `files`, routes the rest as bin/coverage tables, and loads the lot. */
+async function loadSelectedFiles(files) {
+  if (files.length === 0) return;
+  renderContigMatchNotices([]);
+
+  let assemblyFile = null;
+  for (const file of files) {
+    if (await looksLikeFasta(file)) { assemblyFile = file; break; }
+  }
+  if (!assemblyFile) {
+    const looksLikeWebPage = (await Promise.all(files.map((f) => f.slice(0, 15).text())))
+      .some((head) => /^\s*<(!doctype|html)/i.test(head));
+    showError(
+      'No file among your selection looks like a FASTA assembly (checked for a leading ">" or gzip magic bytes).' +
+      (looksLikeWebPage
+        ? ' One or more selected files are HTML web pages, not data — if these were saved from GitHub, use the Raw button or clone the repository instead of "Save page as".'
+        : '')
+    );
+    return;
+  }
+  const otherFiles = files.filter((f) => f !== assemblyFile);
+  const { binTablesByTool, coverageTable } = otherFiles.length
+    ? await findAuxiliaryFiles(otherFiles)
+    : { binTablesByTool: null, coverageTable: null };
+
+  const matchedBinTablesByTool = binTablesByTool
+    ? await bestAttemptMatchBinTables(assemblyFile, binTablesByTool)
+    : null;
+
+  try {
+    await loadAssembly(assemblyFile, matchedBinTablesByTool, coverageTable);
+  } catch {
+    // already surfaced via showError inside loadAssembly
+  }
 }
 
 /**

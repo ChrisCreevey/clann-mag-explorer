@@ -53,9 +53,9 @@ header .spinner{width:13px;height:13px;flex:none;border-radius:50%;
   border:2px solid var(--line);border-top-color:var(--accent);animation:hspin .7s linear infinite}
 @keyframes hspin{to{transform:rotate(360deg)}}
 header .spacer{flex:1}
-header #uploadBtn{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;
+header #uploadBtn, header #exampleBtn{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;
   padding:5px 11px;cursor:pointer;font:inherit;font-size:12.5px}
-header #uploadBtn:hover{border-color:var(--accent);color:var(--accent)}
+header #uploadBtn:hover, header #exampleBtn:hover{border-color:var(--accent);color:var(--accent)}
 button.act#themeBtn{width:auto;border:1px solid var(--line);background:var(--bg);color:var(--ink);
   border-radius:6px;padding:5px 9px;cursor:pointer;font:inherit;font-size:14px;line-height:1}
 button.act#themeBtn:hover{border-color:var(--accent)}
@@ -109,6 +109,7 @@ code{background:var(--panel);border:1px solid var(--line);padding:0.05rem 0.3rem
   gap:14px;padding:24px;box-sizing:border-box}
 #empty h1{margin:0;color:var(--ink);font-size:24px;letter-spacing:.01em}
 #empty .lead{max-width:640px;line-height:1.5}
+#empty .hero-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 #empty .exts{font-family:var(--font-mono);font-size:12px}
 #empty button{border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:7px;
   padding:8px 16px;cursor:pointer;font:inherit;font-size:13px}
